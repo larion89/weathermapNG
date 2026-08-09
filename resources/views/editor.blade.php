@@ -580,6 +580,23 @@ html, body { overflow: hidden !important; }
         @endsection
 
         @section('scripts')
+        <script>
+        // Run immediately (scripts section is at bottom of body, DOM is ready).
+        // Measure the actual navbar bottom and push the editor-container below
+        // it in case the sticky navbar isn't giving it enough clearance.
+        (function () {
+            var nav = document.querySelector('nav.navbar');
+            var container = document.querySelector('.editor-container');
+            if (!nav || !container) return;
+            var navBottom = nav.getBoundingClientRect().bottom;
+            var containerTop = container.getBoundingClientRect().top;
+            if (containerTop < navBottom) {
+                var gap = Math.ceil(navBottom - containerTop);
+                container.style.marginTop = gap + 'px';
+                container.style.height = 'calc(100vh - 120px - ' + gap + 'px)';
+            }
+        })();
+        </script>
         <script src="{{ asset('plugins/WeathermapNG/resources/js/wmng-common.js') }}"></script>
         <script src="{{ asset('plugins/WeathermapNG/resources/js/ui-helpers.js') }}"></script>
         <script>
