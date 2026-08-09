@@ -4,13 +4,13 @@
  */
 
 /* Toast Container — must sit above the LibreNMS navbar (z-index 1100) and
-   editor topbar (1099). The CSS variables are set by positionTopbar() on
-   editor pages; on other pages they fall back to 0px so toasts appear near
-   the top as usual. */
+   editor topbar (1099). CSS variables set by positionTopbar() on editor pages;
+   fall back to 0px on other pages so toasts appear near the top-right as usual.
+   --editor-sidebar-w keeps toasts inside the canvas area, not over the sidebar. */
 .wmng-toast-container {
     position: fixed;
     top: calc(var(--librenms-nav-h, 0px) + var(--editor-topbar-h, 0px) + 1rem);
-    right: 1rem;
+    right: calc(var(--editor-sidebar-w, 0px) + 1rem);
     z-index: 1200;
     max-width: 350px;
 }

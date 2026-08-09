@@ -613,6 +613,11 @@
                     container.style.height = 'calc(100vh - ' + (navBottom + navMargin) + 'px)';
                     document.documentElement.style.setProperty('--editor-topbar-h', topbarH + 'px');
                 }
+
+                // Keep toasts inside the canvas area (not over the sidebar)
+                var sidebar = document.querySelector('.editor-sidebar');
+                var sidebarW = sidebar ? sidebar.offsetWidth : 0;
+                document.documentElement.style.setProperty('--editor-sidebar-w', sidebarW + 'px');
             }
 
             positionTopbar(); // Immediate, synchronous — fires before first paint
