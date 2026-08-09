@@ -80,11 +80,17 @@
 .editor-toolbox .tool-divider { height: 1px; background: var(--editor-toolbox-divider); margin: 4px 0; }
 
 /* Canvas Area */
-.editor-canvas-area { flex: 1; display: flex; flex-direction: column; background: var(--editor-canvas-bg); overflow: hidden; }
+/* overflow:clip clips visually like hidden but does NOT create a scroll
+   container, so position:sticky on .editor-topbar references the body
+   scroll instead of this element. */
+.editor-canvas-area { flex: 1; display: flex; flex-direction: column; background: var(--editor-canvas-bg); overflow: clip; }
 .editor-topbar {
     background: var(--editor-topbar-bg); border-bottom: 1px solid var(--editor-topbar-border);
     padding: 6px 12px; display: flex; justify-content: space-between; align-items: center;
     color: var(--editor-text);
+    position: sticky;
+    top: var(--librenms-nav-h, 55px);
+    z-index: 1095;
 }
 .editor-topbar .text-muted { color: var(--editor-text-muted) !important; }
 .editor-canvas-wrap { flex: 1; overflow: auto; position: relative; padding: 10px; display: flex; align-items: center; justify-content: center; }
@@ -574,6 +580,20 @@
         @endsection
 
         @section('scripts')
+        <script>
+        // Reset any scroll LibreNMS may have preserved from previous pages,
+        // then expose the real navbar height as a CSS custom property so the
+        // sticky editor-topbar sits exactly below the navbar.
+        (function () {
+            window.scrollTo(0, 0);
+            var nav = document.querySelector('nav.navbar');
+            if (nav) {
+                document.documentElement.style.setProperty(
+                    '--librenms-nav-h', nav.getBoundingClientRect().bottom + 'px'
+                );
+            }
+        })();
+        </script>
         <script src="{{ asset('plugins/WeathermapNG/resources/js/wmng-common.js') }}"></script>
         <script src="{{ asset('plugins/WeathermapNG/resources/js/ui-helpers.js') }}"></script>
         <script>
