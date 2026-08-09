@@ -514,15 +514,23 @@
         });
 
         function syncOverlayCanvas() {
-            // Position and size the overlay canvas to exactly match the main canvas.
-            // The main canvas is flex-centered inside #map-container, so we mirror
-            // its rendered offset rather than assuming top-left alignment.
-            const rect = canvas.getBoundingClientRect();
-            const containerRect = canvas.parentElement.getBoundingClientRect();
-            overlayCanvas.style.left = (rect.left - containerRect.left) + 'px';
-            overlayCanvas.style.top = (rect.top - containerRect.top) + 'px';
+            // The canvas always fills #map-container (set in resizeCanvas), so the
+            // overlay offset inside the container is always (0, 0). Using
+            // getBoundingClientRect here caused layout-timing races on init.
+            overlayCanvas.style.left = '0px';
+            overlayCanvas.style.top = '0px';
             overlayCanvas.width = canvas.width;
             overlayCanvas.height = canvas.height;
+        }
+
+        function resizeCanvas() {
+            const container = document.getElementById('map-container');
+            if (!container || !canvas) return;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            syncOverlayCanvas();
+            staticDirty = true;
+            if (typeof renderMap === 'function') renderMap();
         }
 
         function initCanvas() {
@@ -531,11 +539,12 @@
             overlayCanvas = document.getElementById('overlay-canvas');
             overlayCtx = overlayCanvas.getContext('2d');
 
-            // Set canvas size
+            // Set canvas size and keep overlay in sync on resize
             const container = document.getElementById('map-container');
             canvas.width = container.clientWidth;
             canvas.height = container.clientHeight;
             syncOverlayCanvas();
+            window.addEventListener('resize', resizeCanvas);
             minimap = document.getElementById('minimap');
 
             // Hide loading

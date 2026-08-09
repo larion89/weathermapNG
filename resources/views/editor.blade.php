@@ -593,27 +593,46 @@
             if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }
             window.scrollTo(0, 0);
 
-            function measureNav() {
+            function positionTopbar() {
                 var nav = document.querySelector('nav.navbar');
-                // bare=yes has no navbar — use 0px so topbar sits at top of viewport
-                var h = nav ? Math.ceil(nav.getBoundingClientRect().bottom) : 0;
-                document.documentElement.style.setProperty('--librenms-nav-h', h + 'px');
+                var topbar = document.querySelector('.editor-topbar');
+                var container = document.querySelector('.editor-container');
+                if (!topbar) return;
+
+                var navBottom = nav ? Math.ceil(nav.getBoundingClientRect().bottom) : 0;
+                var navMargin = nav ? (parseInt(window.getComputedStyle(nav).marginBottom, 10) || 0) : 0;
+
+                // Set via inline style (takes priority, no render-cycle lag)
+                topbar.style.top = navBottom + 'px';
+                // Also keep the CSS variable in sync for any CSS that references it
+                document.documentElement.style.setProperty('--librenms-nav-h', navBottom + 'px');
+
+                if (container) {
+                    var topbarH = topbar.offsetHeight;
+                    container.style.paddingTop = topbarH + 'px';
+                    container.style.height = 'calc(100vh - ' + (navBottom + navMargin) + 'px)';
+                    document.documentElement.style.setProperty('--editor-topbar-h', topbarH + 'px');
+                }
             }
 
-            // Initial measurement (runs synchronously, before DOM-ready callbacks)
-            measureNav();
+            positionTopbar(); // Immediate, synchronous — fires before first paint
 
-            var topbar = document.querySelector('.editor-topbar');
-            if (topbar) {
-                document.documentElement.style.setProperty('--editor-topbar-h', topbar.offsetHeight + 'px');
-            }
+            $(document).ready(function () {
+                positionTopbar(); // After repositionSearch() and Alpine.js alter the navbar
 
-            // Re-measure after repositionSearch() and Alpine.js run on document.ready,
-            // which can alter the navbar height after the inline measurement above.
-            $(document).ready(function () { measureNav(); });
+                // ResizeObserver on the navbar: catches any height change from
+                // LibreNMS scripts (dropdown open/close, responsive reflow, etc.)
+                if (window.ResizeObserver) {
+                    var nav = document.querySelector('nav.navbar');
+                    if (nav) { new ResizeObserver(positionTopbar).observe(nav); }
+                }
 
-            // Re-measure on resize so the topbar stays correct on responsive reflow.
-            window.addEventListener('resize', measureNav);
+                // Belt-and-suspenders: re-run after late-loading LibreNMS elements settle
+                setTimeout(positionTopbar, 300);
+                setTimeout(positionTopbar, 1000);
+            });
+
+            window.addEventListener('resize', positionTopbar);
         })();
         </script>
         <script src="{{ asset('plugins/WeathermapNG/resources/js/wmng-common.js') }}"></script>
