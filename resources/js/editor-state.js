@@ -81,6 +81,11 @@ window.WMNG.EditorState = {
 
     // ---- Unsaved indicator ----
     hasUnsavedChanges: false,
+
+    // ---- Pending save ----
+    // Set to true when saveMap() is called while mapDataLoaded is false.
+    // loadMapData() checks this on completion and calls saveMap() automatically.
+    pendingSave: false,
 };
 
 var S = window.WMNG.EditorState;

@@ -456,6 +456,11 @@ function loadMapData(id) {
             renderNodesList();
             updateStatusCounts();
             markSaved();
+
+            if (S.pendingSave) {
+                S.pendingSave = false;
+                saveMap();
+            }
         })
         .catch(error => {
             S.mapDataLoadFailed = true;
@@ -664,7 +669,9 @@ function saveMap() {
         if (S.mapDataLoadFailed) {
             WMNGToast.error('Cannot save: map data failed to load. Reload the page and try again.', { duration: 5000 });
         } else {
-            WMNGToast.warning('Map is still loading, please wait a moment and try again.', { duration: 3000 });
+            // Queue the save — loadMapData() will call saveMap() once data is ready.
+            S.pendingSave = true;
+            WMNGLoading.show('Loading map data…');
         }
         return;
     }
