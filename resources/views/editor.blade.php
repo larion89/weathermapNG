@@ -581,20 +581,24 @@ html, body { overflow: hidden !important; }
 
         @section('scripts')
         <script>
-        // Run immediately (scripts section is at bottom of body, DOM is ready).
-        // Measure the actual navbar bottom and push the editor-container below
-        // it in case the sticky navbar isn't giving it enough clearance.
+        // Position the editor below the LibreNMS navbar using fixed positioning
+        // so it is immune to page scroll and z-index layering.
         (function () {
-            var nav = document.querySelector('nav.navbar');
-            var container = document.querySelector('.editor-container');
-            if (!nav || !container) return;
-            var navBottom = nav.getBoundingClientRect().bottom;
-            var containerTop = container.getBoundingClientRect().top;
-            if (containerTop < navBottom) {
-                var gap = Math.ceil(navBottom - containerTop);
-                container.style.marginTop = gap + 'px';
-                container.style.height = 'calc(100vh - 120px - ' + gap + 'px)';
+            function positionEditor() {
+                var nav = document.querySelector('nav.navbar');
+                var container = document.querySelector('.editor-container');
+                if (!nav || !container) return;
+                var navBottom = Math.ceil(nav.getBoundingClientRect().bottom);
+                container.style.position = 'fixed';
+                container.style.top    = navBottom + 'px';
+                container.style.left   = '0';
+                container.style.right  = '0';
+                container.style.bottom = '0';
+                container.style.height = 'auto';
+                container.style.zIndex = '50';
             }
+            positionEditor();
+            window.addEventListener('resize', positionEditor);
         })();
         </script>
         <script src="{{ asset('plugins/WeathermapNG/resources/js/wmng-common.js') }}"></script>
