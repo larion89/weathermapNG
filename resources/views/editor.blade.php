@@ -60,12 +60,6 @@
     --editor-list-selected: rgba(13,110,253,0.25);
 }
 
-/* Prevent the LibreNMS sticky navbar from covering the editor topbar.
-   The navbar is in normal document flow so the editor naturally starts
-   below it; overflow:hidden on body stops any accidental page scroll
-   that would slide the editor up behind the navbar. */
-html, body { overflow: hidden !important; }
-
 /* ===== Editor Layout ===== */
 .editor-container { display: flex; height: calc(100vh - 120px); min-height: 500px; }
 
@@ -580,27 +574,6 @@ html, body { overflow: hidden !important; }
         @endsection
 
         @section('scripts')
-        <script>
-        // Position the editor below the LibreNMS navbar using fixed positioning
-        // so it is immune to page scroll and z-index layering.
-        (function () {
-            function positionEditor() {
-                var nav = document.querySelector('nav.navbar');
-                var container = document.querySelector('.editor-container');
-                if (!nav || !container) return;
-                var navBottom = Math.ceil(nav.getBoundingClientRect().bottom);
-                container.style.position = 'fixed';
-                container.style.top    = navBottom + 'px';
-                container.style.left   = '0';
-                container.style.right  = '0';
-                container.style.bottom = '0';
-                container.style.height = 'auto';
-                container.style.zIndex = '50';
-            }
-            positionEditor();
-            window.addEventListener('resize', positionEditor);
-        })();
-        </script>
         <script src="{{ asset('plugins/WeathermapNG/resources/js/wmng-common.js') }}"></script>
         <script src="{{ asset('plugins/WeathermapNG/resources/js/ui-helpers.js') }}"></script>
         <script>
