@@ -82,6 +82,9 @@ window.WMNG.EditorState = {
     // ---- Unsaved indicator ----
     hasUnsavedChanges: false,
 
+    // ---- Map background color ----
+    mapBgColor: '#ffffff',
+
     // ---- Pending save ----
     // Set to true when saveMap() is called while mapDataLoaded is false.
     // loadMapData() checks this on completion and calls saveMap() automatically.

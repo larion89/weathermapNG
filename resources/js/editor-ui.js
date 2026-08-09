@@ -73,6 +73,13 @@ function getDefaultLinkStyle() {
 function populateDefaultStyles(options = {}) {
     const dns = options.default_node_style || {};
     const dls = options.default_link_style || {};
+
+    const bgColor = options.background || '#ffffff';
+    S.mapBgColor = bgColor;
+    const bgColorPicker = document.getElementById('map-bg-color-picker');
+    const bgColorText = document.getElementById('map-bg-color');
+    if (bgColorPicker) bgColorPicker.value = bgColor;
+    if (bgColorText) bgColorText.value = bgColor;
     const nodeColor = document.getElementById('default-node-color');
     if (nodeColor) nodeColor.value = dns.color || '';
     const nodeLabelColor = document.getElementById('default-node-label-color');
@@ -142,6 +149,27 @@ function initDefaultStyleListeners() {
     }
     if (mapTags) {
         mapTags.addEventListener('input', function () {
+            markUnsaved();
+        });
+    }
+
+    const bgColorPicker = document.getElementById('map-bg-color-picker');
+    const bgColorText = document.getElementById('map-bg-color');
+    if (bgColorPicker) {
+        bgColorPicker.addEventListener('input', function () {
+            S.mapBgColor = this.value;
+            if (bgColorText) bgColorText.value = this.value;
+            renderEditor();
+            markUnsaved();
+        });
+    }
+    if (bgColorText) {
+        bgColorText.addEventListener('input', function () {
+            if (/^#[0-9a-fA-F]{6}$/.test(this.value)) {
+                S.mapBgColor = this.value;
+                if (bgColorPicker) bgColorPicker.value = this.value;
+                renderEditor();
+            }
             markUnsaved();
         });
     }
@@ -729,6 +757,7 @@ function saveMap() {
     const options = {
         width: mapWidth,
         height: mapHeight,
+        background: S.mapBgColor || '#ffffff',
         tags: parseMapTags(document.getElementById('map-tags')?.value),
         default_node_style: defaultNodeStyle,
         default_link_style: defaultLinkStyle,

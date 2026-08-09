@@ -499,6 +499,8 @@ function renderEditor() {
     const canvas = S.canvas;
     if (!ctx || !canvas) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = S.mapBgColor || '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // Scale world coordinates to the canvas buffer (which may differ from
     // the map's world dimensions when fitCanvasToWrap resizes for crisp

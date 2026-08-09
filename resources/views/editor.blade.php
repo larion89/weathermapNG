@@ -405,6 +405,15 @@
                     </div>
                 </div>
                 <div class="form-group mb-2">
+                    <label class="form-label" for="map-bg-color">Background Color</label>
+                    <div class="d-flex" style="gap: 6px;">
+                        <input type="color" id="map-bg-color-picker" value="#ffffff"
+                               style="width: 32px; height: 30px; padding: 1px 3px; border: 1px solid var(--editor-input-border); border-radius: 3px; background: var(--editor-input-bg); cursor: pointer; flex-shrink: 0;">
+                        <input type="text" class="form-control form-control-sm" id="map-bg-color"
+                               value="#ffffff" placeholder="#ffffff" style="font-family: monospace;" aria-label="Background color hex value">
+                    </div>
+                </div>
+                <div class="form-group mb-2">
                     <label class="form-label" for="map-tags">Tags</label>
                     <input type="text" class="form-control form-control-sm" id="map-tags"
                            value="{{ implode(', ', $map->tags ?? []) }}" placeholder="e.g. core, wan, datacenter">
