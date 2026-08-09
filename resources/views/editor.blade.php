@@ -61,11 +61,12 @@
 }
 
 /* ===== Editor Layout ===== */
-/* padding-top reserves space for the fixed topbar; box-sizing:border-box
-   keeps the overall height from growing beyond calc(100vh - 120px). */
+/* height uses --librenms-nav-h (0 in bare mode, real navbar height otherwise).
+   padding-top reserves space for the fixed topbar (removed from flow).
+   box-sizing:border-box keeps total height stable. */
 .editor-container {
     display: flex;
-    height: calc(100vh - 120px);
+    height: calc(100vh - var(--librenms-nav-h, 0px) - 10px);
     min-height: 500px;
     box-sizing: border-box;
     padding-top: var(--editor-topbar-h, 50px);
@@ -588,25 +589,31 @@
 
         @section('scripts')
         <script>
-        // Position the fixed editor-topbar exactly below the LibreNMS navbar.
-        // Prevent browser scroll-restoration from shifting the layout,
-        // then measure the real navbar bottom and the topbar height so CSS
-        // custom properties can place and compensate for the fixed topbar.
         (function () {
             if ('scrollRestoration' in history) { history.scrollRestoration = 'manual'; }
             window.scrollTo(0, 0);
-            var nav = document.querySelector('nav.navbar');
-            if (nav) {
-                document.documentElement.style.setProperty(
-                    '--librenms-nav-h', Math.ceil(nav.getBoundingClientRect().bottom) + 'px'
-                );
+
+            function measureNav() {
+                var nav = document.querySelector('nav.navbar');
+                // bare=yes has no navbar — use 0px so topbar sits at top of viewport
+                var h = nav ? Math.ceil(nav.getBoundingClientRect().bottom) : 0;
+                document.documentElement.style.setProperty('--librenms-nav-h', h + 'px');
             }
+
+            // Initial measurement (runs synchronously, before DOM-ready callbacks)
+            measureNav();
+
             var topbar = document.querySelector('.editor-topbar');
             if (topbar) {
-                document.documentElement.style.setProperty(
-                    '--editor-topbar-h', topbar.offsetHeight + 'px'
-                );
+                document.documentElement.style.setProperty('--editor-topbar-h', topbar.offsetHeight + 'px');
             }
+
+            // Re-measure after repositionSearch() and Alpine.js run on document.ready,
+            // which can alter the navbar height after the inline measurement above.
+            $(document).ready(function () { measureNav(); });
+
+            // Re-measure on resize so the topbar stays correct on responsive reflow.
+            window.addEventListener('resize', measureNav);
         })();
         </script>
         <script src="{{ asset('plugins/WeathermapNG/resources/js/wmng-common.js') }}"></script>
